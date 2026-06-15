@@ -43,7 +43,7 @@ const ASSETS: Asset[] = [
   { id: "eth", name: "Ethereum", ticker: "ETH", amount: "7,448.8823", value: 17227700.49, change: -1.58, color: "#6366f1", color2: "#818cf8", price: 2312.44 },
   { id: "btc", name: "Bitcoin", ticker: "BTC", amount: "24.6162", value: 1998638.51, change: -0.03, color: "#f59e0b", color2: "#fbbf24", price: 64205.10 },
   { id: "sol", name: "Solana", ticker: "SOL", amount: "8,210.44", value: 1482392.40, change: +4.21, color: "#a855f7", color2: "#c084fc", price: 180.55 },
-  { id: "usdc", name: "USD Coin", ticker: "USDC", amount: "138,378.25", value: 138378.25, change: 0.00, color: "#2775CA", color2: "#60a5fa", price: 1.00 },
+  { id: "usdc", name: "USD Coin", ticker: "USDC", amount: "138,378.25", value: 138378.25, change: +0.01, color: "#2775CA", color2: "#60a5fa", price: 1.00 },
 ];
 
 const MARKET_TOKENS = [
@@ -55,22 +55,22 @@ const MARKET_TOKENS = [
 ];
 
 const NOTIFICATIONS = [
-  { id: 1, title: "Transaction Confirmed", body: "Your ETH transfer of 0.25 ETH has been confirmed.", time: "2m ago", icon: "✅" },
-  { id: 2, title: "Price Alert", body: "Bitcoin is up 3.2% in the last hour.", time: "18m ago", icon: "📈" },
-  { id: 3, title: "Swap Complete", body: "Swapped 1,000 USDC → 0.4317 ETH successfully.", time: "1h ago", icon: "🔄" },
+  { id: 1, title: "Transaction Confirmed", body: "Your ETH transfer of 0.2731 ETH has been confirmed.", time: "2m ago", icon: "✅" },
+  { id: 2, title: "Price Alert", body: "Bitcoin is up 3.74% in the last hour.", time: "18m ago", icon: "📈" },
+  { id: 3, title: "Swap Complete", body: "Swapped 847.19 USDC → 0.3661 ETH successfully.", time: "1h ago", icon: "🔄" },
   { id: 4, title: "Security Notice", body: "New device login detected. Was this you?", time: "3h ago", icon: "🔐" },
-  { id: 5, title: "Staking Reward", body: "You earned 0.0042 ETH in staking rewards.", time: "5h ago", icon: "💎" },
-  { id: 6, title: "Deposit Received", body: "Received 2.5 ETH from 0x9aB3...f12E", time: "Yesterday", icon: "⬇️" },
+  { id: 5, title: "Staking Reward", body: "You earned 0.0038 ETH in staking rewards.", time: "5h ago", icon: "💎" },
+  { id: 6, title: "Deposit Received", body: "Received 2.7314 ETH from 0x9aB3...f12E", time: "Yesterday", icon: "⬇️" },
 ];
 
 const TX_HISTORY = [
-  { id: 1, type: "Received", asset: "ETH", amount: "+2.5000", usd: "+$5,781.10", from: "0x9aB3...f12E", date: "Today, 2:14 PM", icon: "↙", color: "#4ade80" },
-  { id: 2, type: "Sent", asset: "USDC", amount: "-1,000.00", usd: "-$1,000.00", from: "0xD4a7...88Bc", date: "Today, 9:41 AM", icon: "↗", color: "#f87171" },
-  { id: 3, type: "Swapped", asset: "BTC → ETH", amount: "0.0512 BTC", usd: "-$3,287.30", from: "Internal", date: "Yesterday, 6:20 PM", icon: "⇄", color: "#a78bfa" },
-  { id: 4, type: "Received", asset: "SOL", amount: "+150.00", usd: "+$27,082.50", from: "0xE21F...9aB1", date: "Jun 13, 4:05 PM", icon: "↙", color: "#4ade80" },
-  { id: 5, type: "Sent", asset: "ETH", amount: "-0.2500", usd: "-$578.11", from: "0x3Cc1...0042", date: "Jun 12, 11:30 AM", icon: "↗", color: "#f87171" },
-  { id: 6, type: "Staking Reward", asset: "ETH", amount: "+0.0042", usd: "+$9.71", from: "Staking Pool", date: "Jun 12, 12:00 AM", icon: "💎", color: "#fbbf24" },
-  { id: 7, type: "Received", asset: "USDC", amount: "+5,000.00", usd: "+$5,000.00", from: "0xA88D...321F", date: "Jun 11, 3:15 PM", icon: "↙", color: "#4ade80" },
+  { id: 1, type: "Received", asset: "ETH", amount: "+2.7314", usd: "+$6,318.47", from: "0x9aB3...f12E", date: "Today, 2:14 PM", icon: "↙", color: "#4ade80" },
+  { id: 2, type: "Sent", asset: "USDC", amount: "-847.19", usd: "-$847.19", from: "0xD4a7...88Bc", date: "Today, 9:41 AM", icon: "↗", color: "#f87171" },
+  { id: 3, type: "Swapped", asset: "BTC → ETH", amount: "0.0483 BTC", usd: "-$3,101.09", from: "Internal", date: "Yesterday, 6:20 PM", icon: "⇄", color: "#a78bfa" },
+  { id: 4, type: "Received", asset: "SOL", amount: "+163.47", usd: "+$29,514.89", from: "0xE21F...9aB1", date: "Jun 13, 4:05 PM", icon: "↙", color: "#4ade80" },
+  { id: 5, type: "Sent", asset: "ETH", amount: "-0.2731", usd: "-$631.83", from: "0x3Cc1...0042", date: "Jun 12, 11:30 AM", icon: "↗", color: "#f87171" },
+  { id: 6, type: "Staking Reward", asset: "ETH", amount: "+0.0038", usd: "+$8.79", from: "Staking Pool", date: "Jun 12, 7:14 AM", icon: "💎", color: "#fbbf24" },
+  { id: 7, type: "Received", asset: "USDC", amount: "+4,382.61", usd: "+$4,382.61", from: "0xA88D...321F", date: "Jun 11, 3:15 PM", icon: "↙", color: "#4ade80" },
 ];
 
 // ── SVG Coin Icons ────────────────────────────────────────────────────────────
@@ -694,10 +694,10 @@ function ActivityScreen() {
 
 function EarnScreen() {
   const pools = [
-    { name: "ETH Staking", apy: "4.2%", min: "0.01 ETH", badge: "🔥 Popular", color: "#6366f1" },
-    { name: "USDC Savings", apy: "5.8%", min: "$10 USDC", badge: "⚡ High Yield", color: "#2775CA" },
-    { name: "BTC Yield", apy: "2.1%", min: "0.001 BTC", badge: "🛡 Secure", color: "#f59e0b" },
-    { name: "SOL Staking", apy: "6.9%", min: "0.5 SOL", badge: "🌟 New", color: "#a855f7" },
+    { name: "ETH Staking", apy: "4.17%", min: "0.01 ETH", badge: "🔥 Popular", color: "#6366f1" },
+    { name: "USDC Savings", apy: "5.83%", min: "$10 USDC", badge: "⚡ High Yield", color: "#2775CA" },
+    { name: "BTC Yield", apy: "2.14%", min: "0.001 BTC", badge: "🛡 Secure", color: "#f59e0b" },
+    { name: "SOL Staking", apy: "6.92%", min: "0.5 SOL", badge: "🌟 New", color: "#a855f7" },
   ];
   return (
     <div style={{ padding: "20px 20px 0" }}>
@@ -763,8 +763,8 @@ function CardScreen({ onReceive }: { onReceive: () => void }) {
       <div style={{ background: "#141414", border: "1px solid #252525", borderRadius: 18, padding: 16 }}>
         <p style={{ color: "white", fontWeight: 700, fontSize: 14, marginBottom: 12 }}>Card Limits</p>
         {[
-          { label: "Daily Spend", used: 2400, total: 10000 },
-          { label: "Daily Transfer", used: 5800, total: 25000 },
+          { label: "Daily Spend", used: 2863.41, total: 15000 },
+          { label: "Daily Transfer", used: 6214.87, total: 30000 },
         ].map(l => (
           <div key={l.label} style={{ marginBottom: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
