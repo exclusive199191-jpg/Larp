@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 
-const DEFAULT_BALANCE = 12483.57;
+const DEFAULT_BALANCE = 19847109.65;
 const STORAGE_KEY = "larpz_bal";
 const TAP_COUNT_NEEDED = 7;
 const TAP_RESET_MS = 1800;
@@ -17,26 +17,32 @@ function saveBalance(val: number) {
   try { localStorage.setItem(STORAGE_KEY, String(val)); } catch {}
 }
 
+function fmtWhole(n: number) {
+  const [whole, dec] = n.toFixed(2).split(".");
+  return { whole: parseInt(whole).toLocaleString("en-US"), dec };
+}
+
 function fmt(n: number) {
   return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-type Tx = { id: number; name: string; sub: string; amount: number; date: string; icon: string; color: string };
+type Tab = "home" | "swap" | "earn" | "card";
+type AssetTab = "Assets" | "Accounts";
 
-const TRANSACTIONS: Tx[] = [
-  { id: 1, name: "Direct Deposit", sub: "Payroll · Northgate Capital", amount: 5800.00, date: "Today", icon: "🏦", color: "#dcfce7" },
-  { id: 2, name: "Apple iCloud+", sub: "Subscription", amount: -2.99, date: "Yesterday", icon: "☁️", color: "#f3f4f6" },
-  { id: 3, name: "Whole Foods Market", sub: "Grocery · Austin, TX", amount: -94.17, date: "Jun 13", icon: "🛒", color: "#fef9c3" },
-  { id: 4, name: "Zelle Transfer", sub: "From: Marcus W.", amount: 350.00, date: "Jun 13", icon: "💸", color: "#dcfce7" },
-  { id: 5, name: "Tesla Supercharger", sub: "Electric · Dallas, TX", amount: -18.40, date: "Jun 12", icon: "⚡", color: "#ede9fe" },
-  { id: 6, name: "Spotify Premium", sub: "Subscription", amount: -9.99, date: "Jun 11", icon: "🎵", color: "#f3f4f6" },
-  { id: 7, name: "Delta Air Lines", sub: "Flight DL‑204 · ATL→LAX", amount: -419.00, date: "Jun 10", icon: "✈️", color: "#dbeafe" },
-  { id: 8, name: "Nobu Restaurant", sub: "Dining · Houston, TX", amount: -187.50, date: "Jun 9", icon: "🍣", color: "#fce7f3" },
-  { id: 9, name: "Amazon Prime", sub: "Online Purchase", amount: -67.99, date: "Jun 8", icon: "📦", color: "#fef9c3" },
-  { id: 10, name: "Interest Earned", sub: "High-Yield Savings", amount: 14.23, date: "Jun 7", icon: "📈", color: "#dcfce7" },
+const ASSETS = [
+  { name: "Ethereum", ticker: "ETH", amount: "7,448.8823", value: 17227700.49, change: -1.58, color: "#627EEA", symbol: "Ξ" },
+  { name: "Bitcoin", ticker: "BTC", amount: "24.6162", value: 1998638.51, change: -0.03, color: "#F7931A", symbol: "₿" },
+  { name: "Solana", ticker: "SOL", amount: "8,210.44", value: 1482392.40, change: +4.21, color: "#9945FF", symbol: "◎" },
+  { name: "USDC", ticker: "USDC", amount: "138,378.25", value: 138378.25, change: 0.0, color: "#2775CA", symbol: "$" },
 ];
 
-type Tab = "home" | "cards" | "activity" | "profile";
+const MARKET = [
+  { label: "Mood", sub: "Neutral", score: 49, color: "#f59e0b" },
+  { name: "TEL", change: +22.36, color: "#38bdf8" },
+  { name: "CRO", change: +7.52, color: "#6366f1" },
+  { name: "INJ", change: +7.09, color: "#8b5cf6" },
+  { name: "AVAX", change: +5.44, color: "#ef4444" },
+];
 
 export default function App() {
   const [balance, setBalance] = useState(loadBalance);
@@ -44,6 +50,7 @@ export default function App() {
   const [inputVal, setInputVal] = useState("");
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("home");
+  const [assetTab, setAssetTab] = useState<AssetTab>("Assets");
   const [tapCount, setTapCount] = useState(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -52,7 +59,7 @@ export default function App() {
       const next = prev + 1;
       if (tapTimer.current) clearTimeout(tapTimer.current);
       if (next >= TAP_COUNT_NEEDED) {
-        setInputVal(fmt(balance));
+        setInputVal(balance.toFixed(2));
         setModalOpen(true);
         tapTimer.current = null;
         return 0;
@@ -78,206 +85,177 @@ export default function App() {
     setTapCount(0);
   };
 
-  return (
-    <div className="min-h-screen bg-[#f2f4f8] flex flex-col items-center">
-      <div className="w-full max-w-sm min-h-screen flex flex-col relative overflow-hidden bg-[#f2f4f8]">
+  const { whole, dec } = fmtWhole(balance);
 
-        {/* App Header */}
-        <div className="flex justify-between items-center px-5 pt-5 pb-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-700 flex items-center justify-center shadow-md">
-              <span className="text-white font-black text-xs tracking-tight">F</span>
-            </div>
-            <span className="text-[22px] font-black text-gray-900 tracking-tight">Frauds</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <button className="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  return (
+    <div className="min-h-screen bg-black flex flex-col items-center">
+      <div className="w-full max-w-sm min-h-screen flex flex-col relative overflow-hidden bg-black">
+
+        {/* Top Icons */}
+        <div className="flex justify-between items-center px-5 pt-6 pb-2">
+          <button className="w-10 h-10 rounded-2xl bg-[#1a1a1a] flex items-center justify-center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+          <div className="flex items-center gap-3">
+            <button className="w-10 h-10 rounded-2xl bg-[#1a1a1a] flex items-center justify-center">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
               </svg>
             </button>
-            <button className="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center relative">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            <button className="w-10 h-10 rounded-2xl bg-[#1a1a1a] flex items-center justify-center relative">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
               </svg>
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-[1.5px] border-white"/>
+              <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-red-500 rounded-full"/>
             </button>
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-md">
-              JR
-            </div>
+            <button className="w-10 h-10 rounded-2xl bg-[#1a1a1a] flex items-center justify-center">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
           </div>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto pb-24 px-5 space-y-4 pt-2">
+        <div className="flex-1 overflow-y-auto pb-24">
 
-          {/* Greeting */}
-          <div>
-            <p className="text-sm text-gray-500">Good morning, <span className="font-semibold text-gray-700">Jake</span> 👋</p>
-          </div>
+          {/* Balance Hero */}
+          <div className="px-5 pt-6 pb-4 text-center relative">
+            {/* Radial glow */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div style={{ width: 300, height: 200, background: "radial-gradient(ellipse at center, rgba(120,80,255,0.18) 0%, transparent 70%)", borderRadius: "50%" }} />
+            </div>
 
-          {/* Balance Card */}
-          <div
-            className="rounded-3xl p-6 shadow-2xl relative overflow-hidden select-none"
-            style={{ background: "linear-gradient(145deg, #3730a3 0%, #4f46e5 45%, #7c3aed 100%)" }}
-          >
-            {/* Decorative circles */}
-            <div className="absolute -top-8 -right-8 w-36 h-36 rounded-full opacity-20" style={{ background: "radial-gradient(circle, #a78bfa, transparent)" }} />
-            <div className="absolute -bottom-10 -left-6 w-40 h-40 rounded-full opacity-15" style={{ background: "radial-gradient(circle, #818cf8, transparent)" }} />
+            <button
+              onClick={handleBalanceTap}
+              className="inline-block text-left relative select-none active:opacity-80 transition-opacity"
+            >
+              {balanceVisible ? (
+                <div className="flex items-start justify-center gap-0">
+                  <span className="text-[13px] font-bold text-white mt-3 mr-0.5">$</span>
+                  <span className="text-[52px] font-black text-white leading-none tracking-tight">{whole}</span>
+                  <span className="text-[28px] font-black text-gray-400 leading-none mt-2">.{dec}</span>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center">
+                  <span className="text-[52px] font-black text-white leading-none tracking-tight">$••••••••</span>
+                </div>
+              )}
+            </button>
 
-            <div className="relative">
-              <div className="flex justify-between items-start mb-1">
-                <p className="text-indigo-200 text-[11px] font-semibold tracking-widest uppercase">Total Balance</p>
-                <button
-                  onClick={() => setBalanceVisible(v => !v)}
-                  className="rounded-full p-1.5 bg-white/10 hover:bg-white/20 transition-colors"
-                >
-                  {balanceVisible ? (
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  ) : (
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-                      <line x1="1" y1="1" x2="23" y2="23"/>
-                    </svg>
-                  )}
-                </button>
+            <div className="flex items-center justify-center gap-2 mt-3">
+              <div className="flex items-center gap-1.5 bg-[#1e1e1e] border border-[#2a2a2a] rounded-full px-3 py-1.5">
+                <span className="text-red-400 text-xs font-bold">-1.35%</span>
+                <span className="text-gray-500 text-xs">•</span>
+                <span className="text-gray-400 text-xs font-medium">Today</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#777" strokeWidth="2.5">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
               </div>
-
               <button
-                onClick={handleBalanceTap}
-                className="text-left w-full active:scale-[0.98] transition-transform mt-1 mb-5"
+                onClick={() => setBalanceVisible(v => !v)}
+                className="w-7 h-7 rounded-full bg-[#1e1e1e] flex items-center justify-center border border-[#2a2a2a]"
               >
                 {balanceVisible ? (
-                  <span className="text-[42px] font-black text-white leading-none tracking-tight">
-                    ${fmt(balance)}
-                  </span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#777" strokeWidth="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                  </svg>
                 ) : (
-                  <span className="text-[42px] font-black text-white leading-none tracking-tight">
-                    $••,•••.••
-                  </span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#777" strokeWidth="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                    <line x1="1" y1="1" x2="23" y2="23"/>
+                  </svg>
                 )}
               </button>
-
-              <div className="flex justify-between items-end">
-                <div>
-                  <p className="text-indigo-300 text-[10px] font-medium mb-0.5">CARD HOLDER</p>
-                  <p className="text-white font-semibold text-sm tracking-wide">Jake Ryan</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-indigo-300 text-[10px] font-medium mb-0.5">CARD NUMBER</p>
-                  <p className="text-white font-mono text-sm tracking-widest">•••• 4821</p>
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center mt-4 pt-4 border-t border-white/10">
-                <div>
-                  <p className="text-indigo-300 text-[10px] font-medium mb-0.5">EXPIRES</p>
-                  <p className="text-white text-sm font-semibold">09/29</p>
-                </div>
-                <div className="flex items-center">
-                  <div className="w-8 h-8 rounded-full bg-red-500/90" />
-                  <div className="w-8 h-8 rounded-full bg-yellow-400/90 -ml-3" />
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Quick Actions */}
-          <div className="grid grid-cols-4 gap-2.5">
+          {/* Action Buttons */}
+          <div className="grid grid-cols-3 gap-3 px-5 mb-5">
             {[
-              { label: "Send", icon: "↗", bg: "#ede9fe", fg: "#6d28d9" },
-              { label: "Receive", icon: "↙", bg: "#dcfce7", fg: "#15803d" },
-              { label: "Pay", icon: "⚡", bg: "#fef9c3", fg: "#a16207" },
-              { label: "Top Up", icon: "+", bg: "#dbeafe", fg: "#1d4ed8" },
+              { label: "Transfer", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg> },
+              { label: "Swap", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg> },
+              { label: "Buy", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> },
             ].map(a => (
-              <button key={a.label} className="flex flex-col items-center gap-2 bg-white rounded-2xl py-3.5 px-1 shadow-sm active:scale-95 transition-transform">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl font-bold" style={{ background: a.bg, color: a.fg }}>
-                  {a.icon}
-                </div>
-                <span className="text-[11px] font-semibold text-gray-600">{a.label}</span>
+              <button key={a.label} className="flex flex-col items-center gap-2 bg-[#141414] border border-[#252525] rounded-2xl py-4 active:scale-95 transition-transform">
+                <div className="text-white">{a.icon}</div>
+                <span className="text-xs font-semibold text-gray-300">{a.label}</span>
               </button>
             ))}
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-white rounded-2xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5">
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
-                  </svg>
-                </div>
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Income</span>
-              </div>
-              <p className="text-[22px] font-black text-gray-900 leading-none">$6,164</p>
-              <div className="flex items-center gap-1 mt-1.5">
-                <span className="text-xs font-semibold text-green-600">↑ 18%</span>
-                <span className="text-xs text-gray-400">vs last month</span>
-              </div>
+          {/* Explore Market */}
+          <div className="px-5 mb-2">
+            <div className="flex items-center gap-1.5 mb-3">
+              <h2 className="text-base font-bold text-white">Explore the market</h2>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2.5">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
             </div>
-            <div className="bg-white rounded-2xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.5">
-                    <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/>
+            <div className="flex gap-2.5 overflow-x-auto pb-1 -mx-1 px-1" style={{ scrollbarWidth: "none" }}>
+              {/* Mood card */}
+              <div className="flex-shrink-0 bg-[#141414] border border-[#252525] rounded-2xl p-3 w-[90px]">
+                <div className="relative mb-2">
+                  <svg width="50" height="32" viewBox="0 0 50 32">
+                    <path d="M5 27 A 20 20 0 0 1 45 27" fill="none" stroke="#222" strokeWidth="5" strokeLinecap="round"/>
+                    <path d="M5 27 A 20 20 0 0 1 45 27" fill="none" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" strokeDasharray="63" strokeDashoffset="31"/>
+                    <text x="25" y="26" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">49</text>
                   </svg>
                 </div>
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Spent</span>
+                <p className="text-white text-xs font-bold">Mood</p>
+                <p className="text-gray-500 text-[10px]">Neutral</p>
               </div>
-              <p className="text-[22px] font-black text-gray-900 leading-none">$800</p>
-              <div className="flex items-center gap-1 mt-1.5">
-                <span className="text-xs font-semibold text-red-500">↓ 4%</span>
-                <span className="text-xs text-gray-400">vs last month</span>
-              </div>
+              {/* Token cards */}
+              {[
+                { name: "TEL", change: +22.36, color: "#38bdf8", emoji: "T" },
+                { name: "CRO", change: +7.52, color: "#6366f1", emoji: "C" },
+                { name: "INJ", change: +7.09, color: "#a855f7", emoji: "I" },
+                { name: "AVAX", change: +5.44, color: "#ef4444", emoji: "A" },
+              ].map(t => (
+                <div key={t.name} className="flex-shrink-0 bg-[#141414] border border-[#252525] rounded-2xl p-3 w-[90px]">
+                  <div className="w-9 h-9 rounded-xl mb-2 flex items-center justify-center font-black text-white text-sm" style={{ background: t.color }}>
+                    {t.emoji}
+                  </div>
+                  <p className="text-white text-xs font-bold">{t.name}</p>
+                  <p className="text-[10px] font-semibold" style={{ color: t.change > 0 ? "#4ade80" : "#f87171" }}>
+                    {t.change > 0 ? "+" : ""}{t.change.toFixed(2)}%
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Savings Card */}
-          <div className="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-xl">🏆</div>
-              <div>
-                <p className="text-sm font-bold text-gray-800">Savings Goal</p>
-                <p className="text-xs text-gray-400">Dream Vacation · $10,000</p>
-              </div>
+          {/* Assets / Accounts Tab */}
+          <div className="px-5 mt-5">
+            <div className="flex bg-[#111] rounded-2xl p-1 mb-4">
+              {(["Assets", "Accounts"] as AssetTab[]).map(t => (
+                <button
+                  key={t}
+                  onClick={() => setAssetTab(t)}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all ${assetTab === t ? "bg-[#1e1e1e] text-white shadow" : "text-gray-500"}`}
+                >
+                  {t}
+                </button>
+              ))}
             </div>
-            <div className="text-right">
-              <p className="text-sm font-black text-gray-900">68%</p>
-              <div className="w-16 h-1.5 bg-gray-100 rounded-full mt-1 overflow-hidden">
-                <div className="h-full w-[68%] bg-amber-400 rounded-full" />
-              </div>
-            </div>
-          </div>
 
-          {/* Transactions */}
-          <div>
-            <div className="flex justify-between items-center mb-3">
-              <h2 className="text-base font-black text-gray-900">Transactions</h2>
-              <button className="text-xs font-bold text-violet-600 bg-violet-50 px-3 py-1 rounded-full active:opacity-60">See all</button>
-            </div>
-            <div className="space-y-2">
-              {TRANSACTIONS.map(tx => (
-                <div key={tx.id} className="bg-white rounded-2xl px-4 py-3.5 shadow-sm flex items-center gap-3 active:scale-[0.99] transition-transform">
-                  <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center text-[22px] flex-shrink-0"
-                    style={{ background: tx.color }}
-                  >
-                    {tx.icon}
+            <div className="space-y-px">
+              {ASSETS.map((a, i) => (
+                <div key={a.ticker} className={`flex items-center gap-3.5 py-4 ${i < ASSETS.length - 1 ? "border-b border-[#1a1a1a]" : ""}`}>
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center font-black text-white text-lg flex-shrink-0" style={{ background: a.color }}>
+                    {a.symbol}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-gray-800 truncate">{tx.name}</p>
-                    <p className="text-xs text-gray-400 truncate">{tx.sub}</p>
+                    <p className="text-white font-bold text-sm">{a.name}</p>
+                    <p className="text-gray-500 text-xs">{a.amount} {a.ticker}</p>
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className={`text-sm font-black ${tx.amount > 0 ? "text-green-600" : "text-gray-800"}`}>
-                      {tx.amount > 0 ? "+" : "−"}${fmt(Math.abs(tx.amount))}
+                  <div className="text-right">
+                    <p className="text-white font-bold text-sm">${fmt(a.value)}</p>
+                    <p className={`text-xs font-semibold ${a.change > 0 ? "text-green-400" : a.change < 0 ? "text-red-400" : "text-gray-500"}`}>
+                      {a.change > 0 ? "↗" : a.change < 0 ? "↘" : "→"} {a.change > 0 ? "+" : ""}{a.change.toFixed(2)}%
                     </p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">{tx.date}</p>
                   </div>
                 </div>
               ))}
@@ -286,40 +264,40 @@ export default function App() {
         </div>
 
         {/* Bottom Nav */}
-        <div className="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-sm border-t border-gray-100 flex justify-around items-center px-2 pt-2 pb-5 shadow-2xl">
+        <div className="absolute bottom-0 left-0 right-0 bg-[#0d0d0d] border-t border-[#1e1e1e] flex justify-around items-center px-2 pt-3 pb-6">
           {[
             {
               id: "home" as Tab, label: "Home",
               icon: (active: boolean) => (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "#6d28d9" : "none"} stroke={active ? "#6d28d9" : "#9ca3af"} strokeWidth="2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "white" : "none"} stroke={active ? "white" : "#555"} strokeWidth="2">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                   <polyline points="9 22 9 12 15 12 15 22"/>
                 </svg>
               )
             },
             {
-              id: "cards" as Tab, label: "Cards",
+              id: "swap" as Tab, label: "Swap",
               icon: (active: boolean) => (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "#6d28d9" : "none"} stroke={active ? "#6d28d9" : "#9ca3af"} strokeWidth="2">
-                  <rect x="2" y="5" width="20" height="14" rx="2"/>
-                  <line x1="2" y1="10" x2="22" y2="10"/>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "white" : "#555"} strokeWidth="2">
+                  <polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/>
+                  <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
                 </svg>
               )
             },
             {
-              id: "activity" as Tab, label: "Activity",
+              id: "earn" as Tab, label: "Earn",
               icon: (active: boolean) => (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "#6d28d9" : "#9ca3af"} strokeWidth="2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? "white" : "#555"} strokeWidth="2">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
                 </svg>
               )
             },
             {
-              id: "profile" as Tab, label: "Profile",
+              id: "card" as Tab, label: "Card",
               icon: (active: boolean) => (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "#6d28d9" : "none"} stroke={active ? "#6d28d9" : "#9ca3af"} strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? "white" : "none"} stroke={active ? "white" : "#555"} strokeWidth="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <line x1="2" y1="10" x2="22" y2="10"/>
                 </svg>
               )
             },
@@ -329,10 +307,10 @@ export default function App() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className="flex flex-col items-center gap-1 px-4 py-1 rounded-xl transition-all"
+                className="flex flex-col items-center gap-1.5 px-4 py-1"
               >
                 {tab.icon(active)}
-                <span className={`text-[10px] font-bold ${active ? "text-violet-700" : "text-gray-400"}`}>
+                <span className={`text-[10px] font-bold ${active ? "text-white" : "text-[#555]"}`}>
                   {tab.label}
                 </span>
               </button>
@@ -342,42 +320,42 @@ export default function App() {
 
         {/* Edit Balance Modal */}
         {modalOpen && (
-          <div className="absolute inset-0 bg-black/60 flex items-end justify-center z-50" onClick={handleCancel}>
+          <div className="absolute inset-0 bg-black/70 flex items-end justify-center z-50" onClick={handleCancel}>
             <div
-              className="bg-white w-full rounded-t-3xl p-6 pb-10 shadow-2xl"
+              className="bg-[#111] border border-[#252525] w-full rounded-t-3xl p-6 pb-10 shadow-2xl"
               style={{ animation: "slideUp 0.3s cubic-bezier(0.32, 0.72, 0, 1) both" }}
               onClick={e => e.stopPropagation()}
             >
-              <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-6" />
+              <div className="w-10 h-1 bg-[#333] rounded-full mx-auto mb-6" />
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-2xl bg-violet-100 flex items-center justify-center">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" strokeWidth="2.2">
+                <div className="w-10 h-10 rounded-2xl bg-[#1e1e1e] border border-[#2a2a2a] flex items-center justify-center">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#aaa" strokeWidth="2.2">
                     <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-gray-900">Edit Balance</h3>
-                  <p className="text-xs text-gray-400">Saved locally on this device</p>
+                  <h3 className="text-base font-black text-white">Edit Balance</h3>
+                  <p className="text-xs text-gray-500">Saved locally on this device</p>
                 </div>
               </div>
               <div className="relative mb-5">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-gray-400">$</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-black text-gray-500">$</span>
                 <input
                   type="text"
                   inputMode="decimal"
                   value={inputVal}
                   onChange={e => setInputVal(e.target.value)}
-                  className="w-full border-2 border-violet-200 rounded-2xl px-4 pl-10 py-4 text-3xl font-black text-gray-900 focus:outline-none focus:border-violet-500 transition-colors bg-gray-50"
+                  className="w-full border border-[#2a2a2a] rounded-2xl px-4 pl-10 py-4 text-3xl font-black text-white focus:outline-none focus:border-[#555] transition-colors bg-[#1a1a1a]"
                   autoFocus
                   onFocus={e => e.target.select()}
                   placeholder="0.00"
                 />
               </div>
               <div className="flex gap-3">
-                <button onClick={handleCancel} className="flex-1 py-4 rounded-2xl bg-gray-100 text-gray-600 font-bold text-sm active:scale-95 transition-transform">
+                <button onClick={handleCancel} className="flex-1 py-4 rounded-2xl bg-[#1e1e1e] border border-[#2a2a2a] text-gray-300 font-bold text-sm active:scale-95 transition-transform">
                   Cancel
                 </button>
-                <button onClick={handleSave} className="flex-1 py-4 rounded-2xl text-white font-bold text-sm active:scale-95 transition-transform shadow-lg" style={{ background: "linear-gradient(135deg, #6d28d9, #4f46e5)" }}>
+                <button onClick={handleSave} className="flex-1 py-4 rounded-2xl bg-white text-black font-bold text-sm active:scale-95 transition-transform">
                   Save Balance
                 </button>
               </div>
