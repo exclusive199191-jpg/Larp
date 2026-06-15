@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "LarpzWallet"
+version = "1.0.0"
+id = "artifacts/larp-wallet"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22079
+
+[services.development]
+run = "pnpm --filter @workspace/larp-wallet run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/larp-wallet", "run", "build" ]
+publicDir = "artifacts/larp-wallet/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22079"
+BASE_PATH = "/"
