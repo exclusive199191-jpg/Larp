@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const DEFAULT_BALANCE = 19847109.65;
-const STORAGE_KEY = "novapay_bal_v3";
+const DEFAULT_BALANCE = 9424.15;
+const STORAGE_KEY = "novapay_bal_v4";
 const TAP_COUNT_NEEDED = 7;
 const TAP_RESET_MS = 1800;
 
@@ -39,12 +39,12 @@ interface Asset {
   change: number; color: string; color2: string; price: number; network: string;
 }
 const ASSETS: Asset[] = [
-  { id:"eth",  name:"Ethereum",  ticker:"ETH",  amount:"7,448.8823",   value:17227700.49, change:-1.58, color:"#6366f1", color2:"#818cf8", price:2312.44,  network:"Ethereum" },
-  { id:"btc",  name:"Bitcoin",   ticker:"BTC",  amount:"24.6162",      value:1998638.51,  change:-0.03, color:"#f59e0b", color2:"#fbbf24", price:64205.10, network:"Bitcoin"  },
-  { id:"sol",  name:"Solana",    ticker:"SOL",  amount:"8,210.44",     value:1482392.40,  change:+4.21, color:"#a855f7", color2:"#c084fc", price:180.55,   network:"Solana"   },
-  { id:"usdc", name:"USD Coin",  ticker:"USDC", amount:"138,378.25",   value:138378.25,   change:+0.01, color:"#2775CA", color2:"#60a5fa", price:1.00,     network:"Ethereum" },
-  { id:"matic",name:"Polygon",   ticker:"MATIC",amount:"412,009.11",   value:206004.55,   change:+2.87, color:"#8b5cf6", color2:"#a78bfa", price:0.50,     network:"Polygon"  },
-  { id:"avax", name:"Avalanche", ticker:"AVAX", amount:"9,218.34",     value:327150.07,   change:+5.44, color:"#ef4444", color2:"#f87171", price:35.49,    network:"Avalanche"},
+  { id:"eth",  name:"Ethereum",  ticker:"ETH",  amount:"1.2847",   value:2970.93, change:-1.58, color:"#6366f1", color2:"#818cf8", price:2312.44,  network:"Ethereum" },
+  { id:"btc",  name:"Bitcoin",   ticker:"BTC",  amount:"0.04821",  value:3095.53, change:-0.03, color:"#f59e0b", color2:"#fbbf24", price:64205.10, network:"Bitcoin"  },
+  { id:"sol",  name:"Solana",    ticker:"SOL",  amount:"14.32",    value:2585.47, change:+4.21, color:"#a855f7", color2:"#c084fc", price:180.55,   network:"Solana"   },
+  { id:"usdc", name:"USD Coin",  ticker:"USDC", amount:"492.81",   value:492.81,  change:+0.01, color:"#2775CA", color2:"#60a5fa", price:1.00,     network:"Ethereum" },
+  { id:"matic",name:"Polygon",   ticker:"MATIC",amount:"284.12",   value:142.06,  change:+2.87, color:"#8b5cf6", color2:"#a78bfa", price:0.50,     network:"Polygon"  },
+  { id:"avax", name:"Avalanche", ticker:"AVAX", amount:"3.87",     value:137.35,  change:+5.44, color:"#ef4444", color2:"#f87171", price:35.49,    network:"Avalanche"},
 ];
 
 const MARKET_TOKENS = [
@@ -58,12 +58,12 @@ const MARKET_TOKENS = [
 ];
 
 const NOTIFICATIONS = [
-  { id:1, title:"Transaction Confirmed", body:"Your ETH transfer of 0.2731 ETH has been confirmed on-chain.", time:"2m ago",   dot:"#4ade80" },
-  { id:2, title:"Price Alert: BTC",      body:"Bitcoin crossed $65,000 — up 3.74% in the last hour.",        time:"18m ago",  dot:"#f59e0b" },
-  { id:3, title:"Swap Complete",         body:"Swapped 847.19 USDC → 0.3661 ETH successfully.",              time:"1h ago",   dot:"#818cf8" },
-  { id:4, title:"Security Notice",       body:"New device login detected from San Francisco, CA. Was this you?", time:"3h ago",  dot:"#f87171" },
-  { id:5, title:"Staking Reward",        body:"You earned 0.0038 ETH staking rewards. Keep staking to earn more.", time:"5h ago", dot:"#fbbf24" },
-  { id:6, title:"Deposit Received",      body:"Received 2.7314 ETH from 0x9aB3…f12E.",                       time:"Yesterday",dot:"#4ade80" },
+  { id:1, title:"Transaction Confirmed", body:"Your ETH transfer of 0.0087 ETH has been confirmed on-chain.", time:"2m ago",   dot:"#4ade80" },
+  { id:2, title:"Price Alert: BTC",      body:"Bitcoin crossed $65,000 — up 3.74% in the last hour.",         time:"18m ago",  dot:"#f59e0b" },
+  { id:3, title:"Swap Complete",         body:"Swapped 50.00 USDC → 0.0216 ETH successfully.",                time:"1h ago",   dot:"#818cf8" },
+  { id:4, title:"Security Notice",       body:"New device login detected from San Francisco, CA. Was this you?", time:"3h ago", dot:"#f87171" },
+  { id:5, title:"Staking Reward",        body:"You earned 0.0004 ETH staking rewards. Keep staking to earn more.", time:"5h ago", dot:"#fbbf24" },
+  { id:6, title:"Deposit Received",      body:"Received 0.0312 ETH from 0x9aB3…f12E.",                        time:"Yesterday",dot:"#4ade80" },
 ];
 
 interface Tx {
@@ -71,15 +71,15 @@ interface Tx {
   from: string; date: string; dir: "in" | "out" | "neutral"; network: string;
 }
 const TX_HISTORY: Tx[] = [
-  { id:1, type:"Received",       asset:"ETH",       amount:"+2.7314",    usd:"+$6,318.47",  from:"0x9aB3…f12E", date:"Today, 2:14 PM",      dir:"in",      network:"Ethereum" },
-  { id:2, type:"Sent",           asset:"USDC",      amount:"-847.19",    usd:"-$847.19",    from:"0xD4a7…88Bc", date:"Today, 9:41 AM",      dir:"out",     network:"Ethereum" },
-  { id:3, type:"Swap",           asset:"BTC → ETH", amount:"0.0483 BTC", usd:"-$3,101.09",  from:"Internal",    date:"Yesterday, 6:20 PM",  dir:"neutral", network:"Internal" },
-  { id:4, type:"Received",       asset:"SOL",       amount:"+163.47",    usd:"+$29,514.89", from:"0xE21F…9aB1", date:"Jun 13, 4:05 PM",     dir:"in",      network:"Solana"   },
-  { id:5, type:"Sent",           asset:"ETH",       amount:"-0.2731",    usd:"-$631.83",    from:"0x3Cc1…0042", date:"Jun 12, 11:30 AM",    dir:"out",     network:"Ethereum" },
-  { id:6, type:"Staking Reward", asset:"ETH",       amount:"+0.0038",    usd:"+$8.79",      from:"Staking Pool",date:"Jun 12, 7:14 AM",     dir:"in",      network:"Ethereum" },
-  { id:7, type:"Received",       asset:"USDC",      amount:"+4,382.61",  usd:"+$4,382.61",  from:"0xA88D…321F", date:"Jun 11, 3:15 PM",     dir:"in",      network:"Ethereum" },
-  { id:8, type:"Sent",           asset:"AVAX",      amount:"-350.00",    usd:"-$12,421.50", from:"0xBb72…C32A", date:"Jun 10, 8:50 AM",     dir:"out",     network:"Avalanche"},
-  { id:9, type:"Received",       asset:"MATIC",     amount:"+80,000",    usd:"+$40,000.00", from:"0xF33A…210B", date:"Jun 9, 3:22 PM",      dir:"in",      network:"Polygon"  },
+  { id:1, type:"Received",       asset:"ETH",       amount:"+0.0312",   usd:"+$72.15",   from:"0x9aB3…f12E", date:"Today, 2:14 PM",      dir:"in",      network:"Ethereum"  },
+  { id:2, type:"Sent",           asset:"USDC",      amount:"-25.00",    usd:"-$25.00",   from:"0xD4a7…88Bc", date:"Today, 9:41 AM",      dir:"out",     network:"Ethereum"  },
+  { id:3, type:"Swap",           asset:"SOL → ETH", amount:"2.14 SOL",  usd:"-$386.38",  from:"Internal",    date:"Yesterday, 6:20 PM",  dir:"neutral", network:"Internal"  },
+  { id:4, type:"Received",       asset:"SOL",       amount:"+5.00",     usd:"+$902.75",  from:"0xE21F…9aB1", date:"Jun 13, 4:05 PM",     dir:"in",      network:"Solana"    },
+  { id:5, type:"Sent",           asset:"ETH",       amount:"-0.0087",   usd:"-$20.12",   from:"0x3Cc1…0042", date:"Jun 12, 11:30 AM",    dir:"out",     network:"Ethereum"  },
+  { id:6, type:"Staking Reward", asset:"ETH",       amount:"+0.0004",   usd:"+$0.93",    from:"Staking Pool",date:"Jun 12, 7:14 AM",     dir:"in",      network:"Ethereum"  },
+  { id:7, type:"Received",       asset:"USDC",      amount:"+150.00",   usd:"+$150.00",  from:"0xA88D…321F", date:"Jun 11, 3:15 PM",     dir:"in",      network:"Ethereum"  },
+  { id:8, type:"Sent",           asset:"AVAX",      amount:"-0.75",     usd:"-$26.62",   from:"0xBb72…C32A", date:"Jun 10, 8:50 AM",     dir:"out",     network:"Avalanche" },
+  { id:9, type:"Received",       asset:"MATIC",     amount:"+50.00",    usd:"+$25.00",   from:"0xF33A…210B", date:"Jun 9, 3:22 PM",      dir:"in",      network:"Polygon"   },
 ];
 
 // ── Coin SVG Icons ────────────────────────────────────────────────────────────
@@ -681,9 +681,9 @@ function CardScreen({ onReceive }: { onReceive: () => void }) {
       <div style={{ background:"#111", border:"1px solid #1e1e1e", borderRadius:18, padding:16, marginBottom:16 }}>
         <p style={{ color:"white", fontWeight:700, fontSize:15, margin:"0 0 14px" }}>Spending Limits</p>
         {[
-          { label:"Daily Spend",    used: 2863.41,  total: 15000 },
-          { label:"Daily Transfer", used: 6214.87,  total: 30000 },
-          { label:"Monthly",        used: 48920.00, total: 200000 },
+          { label:"Daily Spend",    used: 142.18,  total: 1000 },
+          { label:"Daily Transfer", used: 285.00,  total: 2500  },
+          { label:"Monthly",        used: 1247.50, total: 5000  },
         ].map(l => (
           <div key={l.label} style={{ marginBottom:14 }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
