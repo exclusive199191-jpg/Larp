@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const DEFAULT_BALANCE = 9424.15;
-const STORAGE_KEY = "novapay_bal_v4";
+const DEFAULT_BALANCE = 25567.52;
+const STORAGE_KEY = "novapay_bal_v5";
 const TAP_COUNT_NEEDED = 7;
 const TAP_RESET_MS = 1800;
 
@@ -507,10 +507,10 @@ function ModalHeader({ title, onBack }: { title: string; onBack?: () => void }) 
 
 // ── SCREENS ───────────────────────────────────────────────────────────────────
 
-function ActivityScreen() {
+function ActivityScreen({ txs }: { txs: Tx[] }) {
   const [filter, setFilter] = useState<"All" | "Sent" | "Received" | "Swap">("All");
   const filters = ["All", "Sent", "Received", "Swap"] as const;
-  const txns = TX_HISTORY.filter(t =>
+  const txns = txs.filter(t =>
     filter === "All" ? true :
     filter === "Sent" ? t.dir === "out" :
     filter === "Received" ? t.dir === "in" :
@@ -869,13 +869,19 @@ function AssetDetailModal({ asset, onClose, onSend, onReceive }: { asset: Asset;
 }
 
 // ── Send Modal ────────────────────────────────────────────────────────────────
-function SendModal({ initialAsset, onClose }: { initialAsset?: Asset; onClose: () => void }) {
+function SendModal({ initialAsset, onClose, onSent }: { initialAsset?: Asset; onClose: () => void; onSent: (asset: Asset, amt: string, addr: string, usdValue: number) => void }) {
   const [step, setStep] = useState<SendStep>(initialAsset ? "details" : "asset");
   const [asset, setAsset] = useState<Asset>(initialAsset ?? ASSETS[0]);
   const [addr, setAddr] = useState("");
   const [amt, setAmt] = useState("");
 
-  const doSend = () => { setStep("processing"); setTimeout(() => setStep("success"), 2400); };
+  const doSend = () => {
+    setStep("processing");
+    setTimeout(() => {
+      onSent(asset, amt, addr, (parseFloat(amt) || 0) * asset.price);
+      setStep("success");
+    }, 2400);
+  };
   const reset = () => { setStep("asset"); setAddr(""); setAmt(""); };
 
   if (step === "processing") return <ModalShell onClose={() => {}}><Processing label="Sending transaction…"/></ModalShell>;
@@ -1218,11 +1224,34 @@ function PortfolioDonut({ assets }: { assets: Asset[] }) {
 // ── Main App ──────────────────────────────────────────────────────────────────
 export default function App() {
   const [balance, setBalance] = useState(loadBalance);
+  const [txHistory, setTxHistory] = useState<Tx[]>(TX_HISTORY);
   const [tab, setTab] = useState<Tab>("home");
   const [modal, setModal] = useState<Modal>(null);
   const [balanceVisible, setBalanceVisible] = useState(true);
   const [detailAsset, setDetailAsset] = useState<Asset>(ASSETS[0]);
   const [notifCount] = useState(3);
+
+  const handleSent = useCallback((asset: Asset, amt: string, addr: string, usdValue: number) => {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit", hour12:true });
+    const newTx: Tx = {
+      id: Date.now(),
+      type: "Sent",
+      asset: asset.ticker,
+      amount: `-${parseFloat(amt).toFixed(asset.ticker === "USDC" ? 2 : 6)} ${asset.ticker}`,
+      usd: `-$${fmt(usdValue)}`,
+      from: shortAddr(addr),
+      date: `Today, ${timeStr}`,
+      dir: "out",
+      network: asset.network,
+    };
+    setTxHistory(prev => [newTx, ...prev]);
+    setBalance(prev => {
+      const next = Math.max(0, prev - usdValue);
+      saveBalance(next);
+      return next;
+    });
+  }, []);
 
   const tapCountRef = useRef(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1396,7 +1425,7 @@ export default function App() {
 
           {tab === "card"     && <CardScreen onReceive={() => setModal("receive")}/>}
           {tab === "earn"     && <EarnScreen/>}
-          {tab === "activity" && <ActivityScreen/>}
+          {tab === "activity" && <ActivityScreen txs={txHistory}/>}
           {tab === "settings" && <SettingsScreen/>}
 
         </div>
@@ -1422,7 +1451,7 @@ export default function App() {
         </div>
 
         {/* ── MODALS ── */}
-        {modal === "send"          && <SendModal onClose={close}/>}
+        {modal === "send"          && <SendModal onClose={close} onSent={handleSent}/>}
         {modal === "receive"       && <ReceiveModal onClose={close}/>}
         {modal === "swap"          && <SwapModal onClose={close}/>}
         {modal === "buy"           && <BuyModal onClose={close}/>}
