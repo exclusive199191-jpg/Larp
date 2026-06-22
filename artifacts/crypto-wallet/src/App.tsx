@@ -25,7 +25,7 @@ function shortAddr(a: string) { return a.slice(0, 6) + "…" + a.slice(-4); }
 function cls(...args: (string | undefined | false | null)[]) { return args.filter(Boolean).join(" "); }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
-type Tab = "home" | "tokens" | "earn" | "activity" | "settings";
+type Tab = "home" | "card" | "earn" | "activity" | "settings";
 type Modal = null | "send" | "receive" | "swap" | "buy" | "asset" | "notifications" | "editBalance" | "qr";
 type SendStep = "asset" | "details" | "confirm" | "processing" | "success";
 type SwapStep = "config" | "confirm" | "processing" | "success";
@@ -433,6 +433,15 @@ function ChevronRightIcon() {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18L15 12L9 6" stroke="#555" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
   );
 }
+function CardNavIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <rect x="2" y="5" width="20" height="14" rx="3" stroke={active ? "#818cf8" : "#555"} strokeWidth="2" fill={active ? "rgba(129,140,248,0.12)" : "none"}/>
+      <path d="M2 10H22" stroke={active ? "#818cf8" : "#555"} strokeWidth="2"/>
+      <rect x="5" y="14" width="4" height="2" rx="1" fill={active ? "#818cf8" : "#555"}/>
+    </svg>
+  );
+}
 function ChevronDownIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9L12 15L18 9" stroke="#888" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -594,6 +603,113 @@ function EarnScreen() {
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+function CardScreen({ onReceive }: { onReceive: () => void }) {
+  const [frozen, setFrozen] = useState(false);
+  const [showNum, setShowNum] = useState(false);
+
+  const cardTxns = [
+    { id:1, name:"Apple Store",         cat:"Apps & Games",  amount:"-$4.99",    date:"Today, 11:02 AM",     icon:"🍎" },
+    { id:2, name:"Spotify Premium",     cat:"Subscriptions", amount:"-$9.99",    date:"Today, 7:30 AM",      icon:"🎵" },
+    { id:3, name:"Uber",                cat:"Transport",     amount:"-$24.18",   date:"Yesterday, 10:44 PM", icon:"🚗" },
+    { id:4, name:"Amazon",              cat:"Shopping",      amount:"-$147.62",  date:"Jun 20, 3:12 PM",     icon:"📦" },
+    { id:5, name:"Coinbase Exchange",   cat:"Crypto",        amount:"+$500.00",  date:"Jun 19, 9:01 AM",     icon:"💸" },
+  ];
+
+  return (
+    <div style={{ padding:"20px 20px 0" }}>
+      <SectionTitle>My Card</SectionTitle>
+
+      {/* Card Visual */}
+      <div style={{ background:"linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)", borderRadius:24, padding:"24px", marginBottom:16, position:"relative", overflow:"hidden" }}>
+        <div style={{ position:"absolute", top:-40, right:-40, width:160, height:160, borderRadius:"50%", background:"rgba(99,102,241,0.18)", pointerEvents:"none" }}/>
+        <div style={{ position:"absolute", bottom:-50, left:-30, width:180, height:180, borderRadius:"50%", background:"rgba(168,85,247,0.12)", pointerEvents:"none" }}/>
+        {frozen && (
+          <div style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.55)", backdropFilter:"blur(3px)", borderRadius:24, display:"flex", alignItems:"center", justifyContent:"center", zIndex:2 }}>
+            <div style={{ textAlign:"center" }}>
+              <div style={{ fontSize:40, marginBottom:8 }}>🔒</div>
+              <p style={{ color:"white", fontWeight:800, fontSize:16, margin:0 }}>Card Frozen</p>
+              <p style={{ color:"#aaa", fontSize:13, margin:"4px 0 0" }}>Tap unfreeze to reactivate</p>
+            </div>
+          </div>
+        )}
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:32, position:"relative", zIndex:1 }}>
+          <span style={{ color:"white", fontWeight:900, fontSize:20, letterSpacing:-0.5 }}>NovaPay</span>
+          <div style={{ display:"flex" }}>
+            <div style={{ width:32, height:32, borderRadius:"50%", background:"#ef4444", opacity:0.9 }}/>
+            <div style={{ width:32, height:32, borderRadius:"50%", background:"#fbbf24", opacity:0.9, marginLeft:-14 }}/>
+          </div>
+        </div>
+        <p style={{ color:"rgba(255,255,255,0.55)", fontFamily:"monospace", fontSize:17, letterSpacing:4, margin:"0 0 22px", position:"relative", zIndex:1 }}>
+          {showNum ? "4821  7743  9912  4821" : "••••  ••••  ••••  4821"}
+        </p>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", position:"relative", zIndex:1 }}>
+          <div>
+            <p style={{ color:"rgba(255,255,255,0.4)", fontSize:10, margin:0, textTransform:"uppercase", letterSpacing:1 }}>Card Holder</p>
+            <p style={{ color:"white", fontSize:14, fontWeight:700, margin:"2px 0 0" }}>My Wallet</p>
+          </div>
+          <div style={{ textAlign:"center" }}>
+            <p style={{ color:"rgba(255,255,255,0.4)", fontSize:10, margin:0, textTransform:"uppercase", letterSpacing:1 }}>Expires</p>
+            <p style={{ color:"white", fontSize:14, fontWeight:700, margin:"2px 0 0" }}>09/29</p>
+          </div>
+          <div style={{ textAlign:"right" }}>
+            <p style={{ color:"rgba(255,255,255,0.4)", fontSize:10, margin:0, textTransform:"uppercase", letterSpacing:1 }}>Status</p>
+            <p style={{ color: frozen ? "#f87171" : "#4ade80", fontSize:14, fontWeight:700, margin:"2px 0 0" }}>{frozen ? "Frozen" : "Active"}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Card Actions */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:20 }}>
+        {[
+          { label:"Top Up",   icon:"📥", action: onReceive },
+          { label: frozen ? "Unfreeze" : "Freeze", icon: frozen ? "🔓" : "🔒", action: () => setFrozen(f => !f) },
+          { label: showNum ? "Hide" : "Show #", icon:"👁", action: () => setShowNum(s => !s) },
+        ].map(btn => (
+          <button key={btn.label} onClick={btn.action} style={{ background:"#111", border:"1px solid #1e1e1e", borderRadius:16, padding:"14px 6px", display:"flex", flexDirection:"column", alignItems:"center", gap:6, cursor:"pointer" }}>
+            <span style={{ fontSize:22 }}>{btn.icon}</span>
+            <span style={{ color:"#aaa", fontSize:12, fontWeight:600 }}>{btn.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Spending Limits */}
+      <div style={{ background:"#111", border:"1px solid #1e1e1e", borderRadius:18, padding:16, marginBottom:16 }}>
+        <p style={{ color:"white", fontWeight:700, fontSize:15, margin:"0 0 14px" }}>Spending Limits</p>
+        {[
+          { label:"Daily Spend",    used: 2863.41,  total: 15000 },
+          { label:"Daily Transfer", used: 6214.87,  total: 30000 },
+          { label:"Monthly",        used: 48920.00, total: 200000 },
+        ].map(l => (
+          <div key={l.label} style={{ marginBottom:14 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+              <span style={{ color:"#666", fontSize:12 }}>{l.label}</span>
+              <span style={{ color:"#aaa", fontSize:12, fontFamily:"monospace" }}>${fmt(l.used)} / ${fmt(l.total)}</span>
+            </div>
+            <div style={{ height:5, background:"#1e1e1e", borderRadius:99, overflow:"hidden" }}>
+              <div style={{ height:"100%", width:`${Math.min((l.used/l.total)*100, 100)}%`, background:"linear-gradient(90deg,#818cf8,#a855f7)", borderRadius:99 }}/>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Recent Card Transactions */}
+      <div style={{ background:"#111", border:"1px solid #1e1e1e", borderRadius:18, overflow:"hidden", marginBottom:8 }}>
+        <p style={{ color:"white", fontWeight:700, fontSize:15, margin:0, padding:"16px 16px 12px" }}>Recent Transactions</p>
+        {cardTxns.map((tx, i) => (
+          <div key={tx.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 16px", borderTop:"1px solid #161616" }}>
+            <div style={{ width:40, height:40, borderRadius:12, background:"#1a1a1a", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0 }}>{tx.icon}</div>
+            <div style={{ flex:1 }}>
+              <p style={{ color:"white", fontWeight:600, fontSize:13, margin:0 }}>{tx.name}</p>
+              <p style={{ color:"#444", fontSize:11, margin:"2px 0 0" }}>{tx.cat} · {tx.date}</p>
+            </div>
+            <span style={{ color: tx.amount.startsWith("+") ? "#4ade80" : "#aaa", fontSize:13, fontWeight:700 }}>{tx.amount}</span>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1249,7 +1365,7 @@ export default function App() {
               <div style={{ padding:"20px 20px 0" }}>
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
                   <SectionTitle>Assets</SectionTitle>
-                  <button onClick={() => setTab("tokens")} style={{ background:"none", border:"none", cursor:"pointer", color:"#818cf8", fontSize:13, fontWeight:600 }}>See all</button>
+                  <button onClick={() => setTab("activity")} style={{ background:"none", border:"none", cursor:"pointer", color:"#818cf8", fontSize:13, fontWeight:600 }}>History</button>
                 </div>
                 <div style={{ background:"#111", border:"1px solid #1e1e1e", borderRadius:20, overflow:"hidden" }}>
                   {ASSETS.map((a, i) => (
@@ -1278,7 +1394,7 @@ export default function App() {
             </>
           )}
 
-          {tab === "tokens"   && <TokensScreen onAsset={openAsset}/>}
+          {tab === "card"     && <CardScreen onReceive={() => setModal("receive")}/>}
           {tab === "earn"     && <EarnScreen/>}
           {tab === "activity" && <ActivityScreen/>}
           {tab === "settings" && <SettingsScreen/>}
@@ -1289,7 +1405,7 @@ export default function App() {
         <div style={{ position:"absolute", bottom:0, left:0, right:0, background:"rgba(8,8,8,0.95)", borderTop:"1px solid #1a1a1a", backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)", display:"flex", justifyContent:"space-around", padding:"10px 8px", paddingBottom:"calc(10px + env(safe-area-inset-bottom, 16px))" }}>
           {([
             { id:"home",     label:"Home",     Icon:HomeIcon     },
-            { id:"tokens",   label:"Tokens",   Icon:TokensIcon   },
+            { id:"card",     label:"Card",     Icon:CardNavIcon  },
             { id:"earn",     label:"Earn",     Icon:SwapIcon     },
             { id:"activity", label:"Activity", Icon:ActivityIcon },
             { id:"settings", label:"Settings", Icon:SettingsIcon },
