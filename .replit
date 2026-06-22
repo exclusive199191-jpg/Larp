@@ -21,7 +21,7 @@ timeoutMs = 20000
 
 [[ports]]
 localPort = 8080
-externalPort = 8080
+externalPort = 80
 
 [[ports]]
 localPort = 8081
@@ -29,11 +29,11 @@ externalPort = 8081
 
 [[ports]]
 localPort = 18624
-externalPort = 3000
+externalPort = 3001
 
 [[ports]]
 localPort = 22079
-externalPort = 80
+externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
