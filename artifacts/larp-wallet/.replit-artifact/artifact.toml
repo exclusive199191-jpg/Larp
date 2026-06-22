@@ -1,5 +1,5 @@
 kind = "web"
-previewPath = "/"
+previewPath = "/larp-wallet"
 title = "LarpzWallet"
 version = "1.0.0"
 id = "artifacts/larp-wallet"
@@ -11,7 +11,7 @@ version = "1.0.0"
 
 [[services]]
 name = "web"
-paths = [ "/" ]
+paths = [ "/larp-wallet" ]
 localPort = 22079
 
 [services.development]
@@ -28,4 +28,4 @@ to = "/index.html"
 
 [services.env]
 PORT = "22079"
-BASE_PATH = "/"
+BASE_PATH = "/larp-wallet"
